@@ -16,6 +16,7 @@ export enum UserSettingKeyEnum {
 }
 
 export enum SttEngineOptionEnum {
+  NIMI = "nimi",
   LOCAL = "local",
   ENJOY_AZURE = "enjoy_azure",
   ENJOY_CLOUDFLARE = "enjoy_cloudflare",

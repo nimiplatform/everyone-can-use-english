@@ -11,12 +11,7 @@ export const lookupCommand = async (
     learningLanguage?: string;
     nativeLanguage?: string;
   },
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<{
   id?: string;
   word?: string;

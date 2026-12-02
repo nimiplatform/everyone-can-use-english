@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useAiCommand, useChatSession, useTranscribe } from "@renderer/hooks";
-import { useAudioRecorder } from "react-audio-voice-recorder";
+import { useAudioRecorder } from "@renderer/hooks/use-audio-recorder";
 import {
   AppSettingsProviderContext,
   MediaShadowProvider,

@@ -6,14 +6,7 @@ import {
 } from "@renderer/context";
 import { toast } from "@renderer/components/ui";
 import { chatMessagesReducer } from "@renderer/reducers";
-import { ChatOpenAI } from "@langchain/openai";
-import {
-  ChatPromptTemplate,
-  MessagesPlaceholder,
-} from "@langchain/core/prompts";
-import { BufferMemory, ChatMessageHistory } from "langchain/memory";
-import { ConversationChain } from "langchain/chains";
-import { LLMResult } from "@langchain/core/outputs";
+import { generateText } from "@/nimi/ai";
 import { CHAT_GROUP_PROMPT_TEMPLATE, DEFAULT_GPT_CONFIG } from "@/constants";
 import dayjs from "@renderer/lib/dayjs";
 import Mustache from "mustache";
@@ -30,7 +23,6 @@ export const useChatSession = (chatId: string) => {
     AppSettingsProviderContext
   );
   const { currentGptEngine, ttsConfig } = useContext(AISettingsProviderContext);
-  const { openai } = useContext(AISettingsProviderContext);
   const { addDblistener, removeDbListener } = useContext(DbProviderContext);
   const [chatMessages, dispatchChatMessages] = useReducer(
     chatMessagesReducer,
@@ -170,51 +162,24 @@ export const useChatSession = (chatId: string) => {
     );
     if (!pendingMessage) return;
 
-    const llm = buildLlm(member);
     const historyBufferSize = member.config.gpt.historyBufferSize || 10;
     const messages = chatMessages
       .filter((m) => m.state === ChatMessageStateEnum.COMPLETED)
       .slice(-historyBufferSize);
-    const chatHistory = new ChatMessageHistory();
-    messages.forEach((message) => {
-      if (message.role === ChatMessageRoleEnum.USER) {
-        chatHistory.addUserMessage(message.content);
-      } else if (message.role === ChatMessageRoleEnum.AGENT) {
-        chatHistory.addAIMessage(message.content);
-      }
-    });
-
-    const memory = new BufferMemory({
-      chatHistory,
-      memoryKey: "history",
-      returnMessages: true,
-    });
-    const prompt = ChatPromptTemplate.fromMessages([
-      ["system" as MessageRoleEnum, buildSystemPrompt(member)],
-      new MessagesPlaceholder("history"),
-      ["human", "{input}"],
-    ]);
-    const chain = new ConversationChain({
-      llm: llm as any,
-      memory,
-      prompt: prompt as any,
-      verbose: true,
-    });
-    let response: LLMResult["generations"][0] = [];
-    await chain.call({ input: pendingMessage.content }, [
-      {
-        handleLLMEnd: async (output) => {
-          response = output.generations[0];
-        },
-      },
-    ]);
-    for (const r of response) {
-      await EnjoyApp.chatMessages.create({
-        chatId,
-        memberId: member.id,
-        content: r.text,
-        state: ChatMessageStateEnum.COMPLETED,
-      });
+    const replies = [];
+    for (let i = 0; i < (member.config.gpt.numberOfChoices || 1); i++) {
+      replies.push(await generateText([
+      { role: "system", text: buildSystemPrompt(member) },
+      ...messages.filter(m => m.role === ChatMessageRoleEnum.USER || m.role === ChatMessageRoleEnum.AGENT).map(m => ({
+        role: m.role === ChatMessageRoleEnum.USER ? "user" as const : "assistant" as const, text: m.content,
+      })),
+      { role: "user", text: pendingMessage.content },
+      ], { parameters: { temperature: member.config.gpt.temperature,
+        maxTokens: member.config.gpt.maxCompletionTokens > 0 ? member.config.gpt.maxCompletionTokens : undefined,
+        presencePenalty: member.config.gpt.presencePenalty, frequencyPenalty: member.config.gpt.frequencyPenalty } }));
+    }
+    for (const content of replies) {
+      await EnjoyApp.chatMessages.create({ chatId, memberId: member.id, content, state: ChatMessageStateEnum.COMPLETED });
     }
     updateMessage(pendingMessage.id, {
       state: ChatMessageStateEnum.COMPLETED,
@@ -251,23 +216,13 @@ export const useChatSession = (chatId: string) => {
       })
       .join("\n");
 
-    const llm = buildLlm(member);
-    const prompt = ChatPromptTemplate.fromMessages([
-      ["system", buildSystemPrompt(member)],
-      ["system", CHAT_GROUP_PROMPT_TEMPLATE],
-      ["user", "{input}"],
-    ]);
-    const chain = prompt.pipe(llm);
-
-    const reply = await chain.invoke({
-      name: member.agent.name,
-      history,
-      input: "Return your reply directly without any extra words.",
-    });
-
+    const reply = await generateText([
+      { role: "system", text: buildSystemPrompt(member) },
+      { role: "system", text: CHAT_GROUP_PROMPT_TEMPLATE.replace("{name}", member.agent.name).replace("{history}", history) },
+      { role: "user", text: "Return your reply directly without any extra words." },
+    ], { parameters: { temperature: member.config.gpt.temperature } });
     // the reply may contain the member's name like "ChatAgent: xxx". We need to remove it.
-    const content = reply.content
-      .toString()
+    const content = reply
       .replace(new RegExp(`^(${member.agent.name}):`), "")
       .trim();
 
@@ -305,58 +260,6 @@ export const useChatSession = (chatId: string) => {
     });
 
     return message;
-  };
-
-  const buildLlm = (member: ChatMemberType) => {
-    const {
-      engine = "enjoyai",
-      model = "gpt-4o",
-      temperature,
-      maxCompletionTokens,
-      frequencyPenalty,
-      presencePenalty,
-      numberOfChoices,
-    } = member.config.gpt;
-
-    if (engine === "enjoyai") {
-      if (!user.accessToken) {
-        throw new Error(t("authorizationExpired"));
-      }
-
-      return new ChatOpenAI({
-        openAIApiKey: user.accessToken,
-        configuration: {
-          baseURL: `${apiUrl}/api/ai`,
-        },
-        maxRetries: 0,
-        modelName: model,
-        temperature,
-        maxTokens: maxCompletionTokens,
-        frequencyPenalty,
-        presencePenalty,
-        n: numberOfChoices,
-      });
-    } else if (engine === "openai") {
-      if (!openai.key) {
-        throw new Error(t("openaiKeyRequired"));
-      }
-
-      return new ChatOpenAI({
-        openAIApiKey: openai.key,
-        configuration: {
-          baseURL: openai.baseUrl,
-        },
-        maxRetries: 0,
-        modelName: model,
-        temperature,
-        maxTokens: maxCompletionTokens,
-        frequencyPenalty,
-        presencePenalty,
-        n: numberOfChoices,
-      });
-    } else {
-      throw new Error(t("aiEngineNotSupported"));
-    }
   };
 
   const buildSystemPrompt = (member: ChatMemberType) => {

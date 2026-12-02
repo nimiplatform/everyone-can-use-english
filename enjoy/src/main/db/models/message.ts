@@ -61,15 +61,6 @@ export class Message extends Model<Message> {
   @Column(DataType.STRING)
   content: string;
 
-  createSpeech(configuration: { [key: string]: any } = {}) {
-    return Speech.generate({
-      sourceId: this.id,
-      sourceType: "Message",
-      text: this.content,
-      configuration,
-    });
-  }
-
   @AfterCreate
   static notifyForCreate(message: Message) {
     this.notify(message, "create");

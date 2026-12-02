@@ -137,3 +137,9 @@ enjoy/lib/dictionaries
 public/jupyter-notebooks/*.mp3
 
 *.sqlite
+
+.nimi/local/
+dist-electron/
+dist-web/
+/dist/
+/nimi-web-*.zip

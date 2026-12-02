@@ -4,17 +4,17 @@ import { ipcMain } from "electron";
 import { LRUCache } from "lru-cache";
 import log from "@main/logger";
 import { DICTS } from "@/constants/dicts";
-import sqlite3, { Database } from "sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import settings from "./settings";
 import { hashFile } from "@/main/utils";
 import decompresser from "./decompresser";
 
 const logger = log.scope("dict");
-const sqlite = sqlite3.verbose();
+
 
 export class DictHandler {
   private cache = new LRUCache({ max: 20 });
-  private db: Database;
+  private db: DatabaseSync;
   private currentDict: string;
 
   get dictsPath() {
@@ -51,8 +51,9 @@ export class DictHandler {
 
   async lookup(word: string, dict: Dict) {
     if (this.currentDict !== dict.name) {
-      this.db = new sqlite.Database(
-        path.join(this.dictsPath, dict.name, `${dict.name}.sqlite`)
+      this.db?.close();
+      this.db = new DatabaseSync(
+        path.join(this.dictsPath, dict.name, `${dict.name}.sqlite`), { readOnly: true }
       );
 
       this.currentDict = dict.name;
@@ -64,15 +65,9 @@ export class DictHandler {
   }
 
   query(word: string) {
-    return new Promise((resolve, reject) => {
-      this.db.get(
-        `SELECT definition FROM definitions WHERE id=(SELECT definition_id FROM words WHERE word="${word}")`,
-        (err, row: any) => {
-          if (err) reject(err);
-          resolve(row?.definition ?? "");
-        }
-      );
-    });
+    const row = this.db.prepare("SELECT definition FROM definitions WHERE id=(SELECT definition_id FROM words WHERE word=?)").get(word);
+    return row?.definition ?? "";
+
   }
 
   isInstalled(dict: Dict) {

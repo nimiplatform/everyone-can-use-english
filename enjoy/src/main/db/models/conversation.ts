@@ -1,3 +1,4 @@
+import { ChatAgentTypeEnum, ChatTypeEnum, ChatMessageRoleEnum, ChatMessageStateEnum } from "@/types/enums";
 import {
   AfterCreate,
   AfterDestroy,
@@ -45,7 +46,7 @@ export class Conversation extends Model<Conversation> {
   name: string;
 
   @AllowNull(false)
-  @Column(DataType.ENUM("openai", "ollama", "google-generative-ai"))
+  @Column(DataType.STRING)
   engine: string;
 
   @AllowNull(false)
@@ -92,7 +93,7 @@ export class Conversation extends Model<Conversation> {
     if (agent) return;
 
     const gpt = {
-      engine: this.engine,
+      engine: "nimi",
       model: this.configuration.model,
       temperature: this.configuration.temperature,
       maxCompletionTokens: this.configuration.maxTokens,
@@ -102,25 +103,17 @@ export class Conversation extends Model<Conversation> {
       numberOfChoices: this.configuration.numberOfChoices,
     };
 
-    if (!["openai", "enjoyai"].includes(this.engine)) {
-      const defaultGptEngine = await UserSetting.get(
-        UserSettingKeyEnum.GPT_ENGINE
-      );
-      gpt.engine = defaultGptEngine?.name || DEFAULT_GPT_CONFIG.engine;
-      gpt.model = defaultGptEngine?.models?.default || DEFAULT_GPT_CONFIG.model;
-    }
-
     const tts = {
-      engine: this.configuration.tts?.engine || "enjoyai",
-      model: this.configuration.tts?.model || "openai/tts-1",
+      engine: "nimi",
+      model: this.configuration.tts?.model || "nimi",
       language: this.language,
-      voice: this.configuration.tts?.voice || "alloy",
+      voice: this.configuration.tts?.voice || "",
     };
 
     agent = await ChatAgent.create({
       name:
         this.configuration.type === "tts" ? tts.voice || this.name : this.name,
-      type: this.configuration.type === "tts" ? "TTS" : "GPT",
+      type: this.configuration.type === "tts" ? ChatAgentTypeEnum.TTS : ChatAgentTypeEnum.GPT,
       source,
       description: "",
       config:
@@ -139,7 +132,7 @@ export class Conversation extends Model<Conversation> {
       const chat = await Chat.create(
         {
           name: t("newChat"),
-          type: this.type === "tts" ? "TTS" : "CONVERSATION",
+          type: this.type === "tts" ? ChatTypeEnum.TTS : ChatTypeEnum.CONVERSATION,
           config: {
             stt: SttEngineOptionEnum.ENJOY_AZURE,
           },
@@ -189,8 +182,8 @@ export class Conversation extends Model<Conversation> {
           {
             chatId: chat.id,
             content: message.content,
-            role: message.role === "user" ? "USER" : "AGENT",
-            state: "completed",
+            role: message.role === "user" ? ChatMessageRoleEnum.USER : ChatMessageRoleEnum.AGENT,
+            state: ChatMessageStateEnum.COMPLETED,
             memberId: message.role === "assistant" ? chatMember.id : null,
             agentId: message.role === "assistant" ? agent.id : null,
             createdAt: message.createdAt,

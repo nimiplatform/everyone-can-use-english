@@ -1,0 +1,11 @@
+packages:
+  - "enjoy"
+  - "1000-hours"
+  - "1000h-portal"
+onlyBuiltDependencies:
+  - "@andrkrn/ffprobe-static"
+  - ffmpeg-static
+  - esbuild
+  - protobufjs
+  - onnxruntime-node
+  - sharp

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button, Textarea } from "@renderer/components/ui";
 import { useContext, useEffect, useRef, useState } from "react";
-import { LiveAudioVisualizer } from "react-audio-visualize";
+import { LiveAudioVisualizer } from "@renderer/components/medias/live-audio-visualizer";
 import {
   AppSettingsProviderContext,
   ChatSessionProviderContext,

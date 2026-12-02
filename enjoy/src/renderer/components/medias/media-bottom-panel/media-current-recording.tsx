@@ -55,7 +55,7 @@ import {
 import { t } from "i18next";
 import { formatDuration } from "@renderer/lib/utils";
 import { useHotkeys } from "react-hotkeys-hook";
-import { LiveAudioVisualizer } from "react-audio-visualize";
+import { LiveAudioVisualizer } from "@renderer/components/medias/live-audio-visualizer";
 import debounce from "lodash/debounce";
 import { TimelineEntry } from "echogarden/dist/utilities/Timeline.d.js";
 

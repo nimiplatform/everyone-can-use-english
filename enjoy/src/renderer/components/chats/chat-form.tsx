@@ -269,39 +269,14 @@ export const ChatForm = (props: { chat: ChatType; onFinish?: () => void }) => {
                           />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value={SttEngineOptionEnum.LOCAL}>
-                            {t("local")}
-                          </SelectItem>
-                          <SelectItem value={SttEngineOptionEnum.ENJOY_AZURE}>
-                            {t("enjoyAzure")}
-                          </SelectItem>
-                          <SelectItem
-                            value={SttEngineOptionEnum.ENJOY_CLOUDFLARE}
-                          >
-                            {t("enjoyCloudflare")}
-                          </SelectItem>
-                          <SelectItem value={SttEngineOptionEnum.OPENAI}>
-                            {t("openai")}
-                          </SelectItem>
+                          <SelectItem value={SttEngineOptionEnum.NIMI}>Nimi</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormDescription>
                         {t("models.chat.sttAiServiceDescription")}
                       </FormDescription>
                       <FormDescription>
-                        {form.watch("config.sttEngine") ===
-                          SttEngineOptionEnum.LOCAL &&
-                          t("localSpeechToTextDescription")}
-                        {form.watch("config.sttEngine") ===
-                          SttEngineOptionEnum.ENJOY_AZURE &&
-                          t("enjoyAzureSpeechToTextDescription")}
-                        {form.watch("config.sttEngine") ===
-                          SttEngineOptionEnum.ENJOY_CLOUDFLARE &&
-                          t("enjoyCloudflareSpeechToTextDescription")}
-                        {form.watch("config.sttEngine") ===
-                          SttEngineOptionEnum.OPENAI &&
-                          t("openaiSpeechToTextDescription")}
-                      </FormDescription>
+                        </FormDescription>
                     </FormItem>
                   )}
                 />

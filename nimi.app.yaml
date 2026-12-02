@@ -1,0 +1,109 @@
+app_id: io.github.nimiplatform.everyone-can-use-english
+public_slug: everyone-can-use-english
+display_name: Enjoy
+version: 0.7.10
+profile: standalone
+manifest_role: submitted-input
+app_access:
+  - runtime.consume
+  - integration.consume
+  - integration.provide
+capability_contract_refs:
+  - text.generate
+  - audio.synthesize
+  - audio.transcribe
+required_standardized_feature_refs: []
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:6048
+    host_source_directory: enjoy/src
+  web:
+    origin: https://enjoy-dev.localhost:4518
+    redirect_uri: https://enjoy-dev.localhost:4518/
+    client_id: io.github.nimiplatform.everyone-can-use-english.web.dev
+    command: pnpm run dev:web-renderer
+    local:
+      origin: https://enjoy.localhost:4518
+      redirect_uri: https://enjoy.localhost:4518/
+      client_id: io.github.nimiplatform.everyone-can-use-english.web.dev
+storage_policy:
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: EnjoyLibrary in the user's Documents directory or a selected library directory
+      purpose: Account-specific learning databases, recordings, imported media, transcriptions and dictionary files
+      expected_size_band: Megabytes to many gigabytes depending on imported media
+metadata:
+  summary: Practise a language with your own audio, video and reading material. Listen sentence by sentence, record yourself and study vocabulary in context.
+  icon: assets/app-icon.png
+  release_notes: RELEASE_NOTES.md
+  author: an-lee and the ZuodaoTech Enjoy contributors
+  homepage_url: https://github.com/nimiplatform/everyone-can-use-english
+  support_url: https://github.com/nimiplatform/everyone-can-use-english/issues
+  storefront:
+    schema_version: 2
+    default_locale: zh
+    primary_genre: research-learning
+    secondary_genres: [audio-music]
+    tag_ids: [learning, translation, audio, notes]
+    brand: { accent_color: "#458FF0", surface_tone: light }
+    locales:
+      zh:
+        display_name: Enjoy 英语学习
+        tagline: 用自己的音视频和读物逐句学习英语。
+        summary: 在桌面资料库播放原声、录下跟读，阅读电子书并保存生词和笔记。网页伴生端可翻译段落和读取已授权的桌面笔记。
+        introduction_file: NIMI_APP.md
+        highlights:
+          - { id: listening, title: 逐句跟读, description: 定位字幕、重播片段，把自己的录音和原声对照重听。, showcase_id: shadowing }
+          - { id: models, title: 按任务选择模型, description: 在 Nimi 中分别配置翻译和对话、语音转写及朗读使用的模型。, showcase_id: models }
+      en:
+        display_name: Enjoy
+        tagline: Learn a language with the audio, video and books you choose.
+        summary: Listen sentence by sentence, record yourself and keep vocabulary and study notes in the desktop library. The Web companion translates passages and reads notes from an authorized PC.
+        introduction_file: NIMI_APP.en.md
+        highlights:
+          - { id: listening, title: Practise one sentence at a time, description: Replay a caption and compare your own recording with the original., showcase_id: shadowing }
+          - { id: models, title: Choose models for each task, description: "Configure text generation, speech recognition and read-aloud voices in Nimi.", showcase_id: models }
+    media:
+      capsule_wide:
+        default: assets/storefront/capsule.png
+        alt: { zh: Enjoy 的逐句听力练习画面和录音波形, en: An Enjoy listening passage and its recording waveform }
+      hero_banner:
+        default: assets/storefront/hero.png
+        focal_point: { x: 0.65, y: 0.51 }
+        alt: { zh: Enjoy 音频播放器内同步显示的听力文本与波形, en: The transcript and waveform in the Enjoy audio player }
+      showcase:
+        - id: shadowing
+          kind: poster
+          target_carrier: desktop
+          is_fictional_sample: false
+          title: { zh: 对照原声跟读, en: Compare your recording }
+          caption: { zh: 上游 Enjoy 桌面版的公开示例，选中一句字幕后对照两条录音波形。, en: Upstream Enjoy desktop example showing a selected caption and two waveforms. }
+          default: assets/storefront/shadowing.png
+          alt: { zh: 字幕选区、原声波形和跟读录音, en: Selected sentence with the source and practice waveforms }
+        - id: models
+          kind: poster
+          target_carrier: desktop
+          is_fictional_sample: false
+          title: { zh: 配置学习模型, en: Set a learning model }
+          caption: { zh: Nimi 监管运行的 Enjoy 中已保存的本机文本模型。, en: A saved local text model inside the Nimi-supervised Enjoy desktop window. }
+          default: assets/storefront/model-settings.png
+          alt: { zh: Enjoy 的文本生成设置及保存的本机模型, en: The text generation settings with a saved local model }
+safety_profile:
+  intended_audience: general
+  content_descriptors: [unmoderated-shared-content]
+  ai:
+    direct_interaction: true
+    interaction_notice: absent
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - {modality: text, exposure: publishable, publication_control: user-confirmed, in_product_notice: absent, export_visible_marking: absent, machine_readable_marking: absent}
+      - {modality: audio, exposure: exportable, publication_control: not-applicable, in_product_notice: absent, export_visible_marking: absent, machine_readable_marking: absent}
+  data_practices:
+    publisher_direct_external_network: true
+    telemetry: [usage-analytics]
+    third_party_account: required
+    user_content_sharing: public
+    commercial_features: [purchase]
+    sensitive_data_categories: []
+  high_impact_decision_uses: []

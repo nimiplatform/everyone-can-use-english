@@ -44,7 +44,7 @@ const cachePath = () => {
 const dbPath = () => {
   if (!userDataPath()) return null;
 
-  const dbName = app.isPackaged
+  const dbName = __NIMI_ELECTRON_PRODUCTION__
     ? `${DATABASE_NAME}.sqlite`
     : `${DATABASE_NAME}_dev.sqlite`;
   return path.join(userDataPath(), dbName);

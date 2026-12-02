@@ -8,7 +8,6 @@ import {
   dialog,
   systemPreferences,
   MenuItemConstructorOptions,
-  autoUpdater,
 } from "electron";
 import path from "path";
 import db from "@main/db";
@@ -40,31 +39,12 @@ const youtubeProvider = new YoutubeProvider();
 const ffmpeg = new Ffmpeg();
 const waveform = new Waveform();
 
-const FEED_BASE_URL = `https://dl.enjoy.bot/app/${process.platform}/${process.arch}`;
-autoUpdater.setFeedURL({
-  url:
-    process.platform === "darwin"
-      ? `${FEED_BASE_URL}/RELEASES.json`
-      : FEED_BASE_URL,
-  headers: {
-    "X-App-Version": app.getVersion(),
-    "User-Agent": format(
-      "%s/%s (%s: %s)",
-      pkg.name,
-      pkg.version,
-      process.platform,
-      process.arch
-    ),
-  },
-  serverType: process.platform === "darwin" ? "json" : "default",
-});
-
 const main = {
   win: null as BrowserWindow | null,
-  init: () => {},
+  init: async (rendererUrl: string, allowed: (url: string) => boolean, bind: (window: BrowserWindow) => void) => {},
 };
 
-main.init = async () => {
+main.init = async (rendererUrl, allowed, bind) => {
   if (main.win) {
     main.win.show();
     return;
@@ -497,7 +477,7 @@ main.init = async () => {
   });
 
   ipcMain.handle("app-is-packaged", () => {
-    return app.isPackaged;
+    return __NIMI_ELECTRON_PRODUCTION__;
   });
 
   ipcMain.handle("app-api-url", () => {
@@ -513,43 +493,9 @@ main.init = async () => {
     app.quit();
   });
 
-  ipcMain.handle("app-check-for-updates", () => {
-    autoUpdater.checkForUpdates();
-  });
-
-  ipcMain.handle("app-quit-and-install", () => {
-    autoUpdater.quitAndInstall();
-  });
-
-  ipcMain.on("app-on-updater", () => {
-    autoUpdater.on("error", (error) => {
-      mainWindow.webContents.send("app-on-updater", "error", [error]);
-    });
-    autoUpdater.on("checking-for-update", () => {
-      mainWindow.webContents.send("app-on-updater", "checking-for-update", []);
-    });
-    autoUpdater.on("update-available", () => {
-      mainWindow.webContents.send("app-on-updater", "update-available", []);
-    });
-    autoUpdater.on(
-      "update-downloaded",
-      (_event, releaseNotes, releaseName, releaseDate, updateURL) => {
-        logger.info(
-          "update-downloaded",
-          releaseNotes,
-          releaseName,
-          releaseDate,
-          updateURL
-        );
-        mainWindow.webContents.send("app-on-updater", "update-downloaded", [
-          releaseNotes,
-          releaseName,
-          releaseDate,
-          updateURL,
-        ]);
-      }
-    );
-  });
+  ipcMain.handle("app-check-for-updates", event => event.sender.send("on-notification", {
+    type: "info", message: t("updatesInHome"),
+  }));
 
   ipcMain.handle("app-open-dev-tools", () => {
     mainWindow.webContents.openDevTools();
@@ -686,7 +632,8 @@ ${log}
     minWidth: 800,
     minHeight: 600,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: path.join(__dirname, "preload.cjs"),
+      sandbox: true, contextIsolation: true, nodeIntegration: false,
       spellcheck: false,
     },
     frame: false,
@@ -766,46 +713,14 @@ ${log}
     app.quit();
   });
 
-  mainWindow.webContents.setWindowOpenHandler(() => {
-    return { action: "allow" };
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://")) void shell.openExternal(url);
+    return { action: "deny" };
   });
-
-  // Capture stderr & stdout and send them to renderer
-  const originalStderrWrite = process.stderr.write.bind(process.stderr);
-  process.stderr.write = (chunk, encoding?, callback?) => {
-    // Remove ANSI color codes
-    const output = chunk
-      .toString()
-      .replace(/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]/g, "");
-    mainWindow.webContents.send("app-on-cmd-output", output);
-
-    return originalStderrWrite(chunk, encoding, callback);
-  };
-  const originalStdoutWrite = process.stdout.write.bind(process.stdout);
-  process.stdout.write = (chunk, encoding?, callback?) => {
-    // Remove ANSI color codes
-    const output = chunk
-      .toString()
-      .replace(/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]/g, "");
-    mainWindow.webContents.send("app-on-cmd-output", output);
-
-    return originalStdoutWrite(chunk, encoding, callback);
-  };
-
-  // and load the index.html of the app.
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-
-    // Open the DevTools.
-    setTimeout(() => {
-      mainWindow.webContents.openDevTools();
-    }, 100);
-  } else {
-    mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)
-    );
-    // mainWindow.webContents.openDevTools();
-  }
+  mainWindow.webContents.on("will-navigate", (event, url) => { if (!allowed(url)) event.preventDefault(); });
+  main.win = mainWindow;
+  bind(mainWindow);
+  await mainWindow.loadURL(rendererUrl);
 
   const menuTemplate: MenuItemConstructorOptions[] = [
     {

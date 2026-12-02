@@ -40,7 +40,6 @@ const __dirname = import.meta.dirname.replace("app.asar", "app.asar.unpacked");
 
 const logger = log.scope("echogarden");
 class EchogardenWrapper {
-  public recognize: typeof Echogarden.recognize;
   public align: typeof Echogarden.align;
   public alignSegments: typeof Echogarden.alignSegments;
   public denoise: typeof Echogarden.denoise;
@@ -53,41 +52,6 @@ class EchogardenWrapper {
   public wordTimelineToSegmentSentenceTimeline: typeof wordTimelineToSegmentSentenceTimeline;
 
   constructor() {
-    this.recognize = (sampleFile: string, options: RecognitionOptions) => {
-      if (!options) {
-        throw new Error("No config options provided");
-      }
-      return new Promise((resolve, reject) => {
-        const handler = (reason: any) => {
-          // Remove the handler after it's triggered
-          process.removeListener("unhandledRejection", handler);
-          reject(reason);
-        };
-
-        // Add temporary unhandledRejection listener
-        process.on("unhandledRejection", handler);
-
-        // Set the whisper executable path for macOS
-        if (process.platform === "darwin") {
-          options.whisperCpp = options.whisperCpp || {};
-          options.whisperCpp.executablePath = path.join(
-            __dirname,
-            "lib",
-            "whisper",
-            "main"
-          );
-        }
-
-        // Call the original recognize function
-        Echogarden.recognize(sampleFile, options)
-          .then((result) => {
-            // Remove the handler if successful
-            process.removeListener("unhandledRejection", handler);
-            resolve(result);
-          })
-          .catch(reject);
-      });
-    };
     this.align = (input, transcript, options) => {
       if (!options) {
         throw new Error("No config options provided");
@@ -145,40 +109,6 @@ class EchogardenWrapper {
       wordTimelineToSegmentSentenceTimeline;
   }
 
-  async check(options: RecognitionOptions) {
-    options = options || {
-      engine: "whisper",
-      whisper: {
-        model: "tiny.en",
-      },
-      whisperCpp: {
-        model: "tiny.en",
-      },
-    };
-    const sampleFile = path.join(__dirname, "samples", "jfk.wav");
-
-    try {
-      logger.info("echogarden-check:", options);
-      const result = await this.recognize(sampleFile, options);
-      logger.info("transcript:", result?.transcript);
-      fs.writeJsonSync(
-        path.join(settings.cachePath(), "echogarden-check.json"),
-        result,
-        { spaces: 2 }
-      );
-
-      const timeline = await this.align(sampleFile, result.transcript, {
-        language: "en",
-      });
-      logger.info("timeline:", !!timeline);
-
-      return { success: true, log: "" };
-    } catch (e) {
-      logger.error(e);
-      return { success: false, log: e.message };
-    }
-  }
-
   async checkAlign(options: AlignmentOptions) {
     options = options || {
       language: "en",
@@ -218,20 +148,6 @@ class EchogardenWrapper {
   }
 
   registerIpcHandlers() {
-    ipcMain.handle(
-      "echogarden-recognize",
-      async (_event, url: string, options: RecognitionOptions) => {
-        logger.info("echogarden-recognize:", options);
-        try {
-          const input = enjoyUrlToPath(url);
-          return await this.recognize(input, options);
-        } catch (err) {
-          logger.error(err);
-          throw err;
-        }
-      }
-    );
-
     ipcMain.handle(
       "echogarden-align",
       async (
@@ -316,10 +232,6 @@ class EchogardenWrapper {
       }
     );
 
-    ipcMain.handle("echogarden-check", async (_event, options: any) => {
-      logger.info("echogarden-check:", options);
-      return this.check(options);
-    });
 
     ipcMain.handle("echogarden-check-align", async (_event, options: any) => {
       logger.info("echogarden-check-align:", options);

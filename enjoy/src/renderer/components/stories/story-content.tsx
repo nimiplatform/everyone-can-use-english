@@ -10,7 +10,7 @@ export const StoryContent = (props: { content: string }) => {
   const [paragraphs, setParagraphs] = useState<
     { terms: any[]; text: string }[][]
   >([]);
-  const doc = nlp(content);
+  const doc = nlp(content) as ReturnType<typeof nlp> & { paragraphs(): { json(): typeof paragraphs } };
   doc.cache();
 
   useEffect(() => {

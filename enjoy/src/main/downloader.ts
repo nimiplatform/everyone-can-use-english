@@ -85,8 +85,10 @@ class Downloader {
     return new Promise((resolve, reject) => {
       pdfWin = new BrowserWindow({
         webPreferences: {
-          nodeIntegration: true,
-          webSecurity: false,
+          nodeIntegration: false,
+          sandbox: true,
+          javascript: false,
+          webSecurity: true,
         },
         show: false,
         width: 800,

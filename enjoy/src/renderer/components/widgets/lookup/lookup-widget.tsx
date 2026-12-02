@@ -35,7 +35,7 @@ import {
   Volume2Icon,
   CheckIcon,
 } from "lucide-react";
-import { useAudioRecorder } from "react-audio-voice-recorder";
+import { useAudioRecorder } from "@renderer/hooks/use-audio-recorder";
 import { t } from "i18next";
 import { usePronunciationAssessments } from "@/renderer/hooks";
 

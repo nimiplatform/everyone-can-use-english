@@ -8,7 +8,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@renderer/components/ui";
-import { PronunciationAssessmentForm } from "@renderer/components";
 
 export default () => {
   return (
@@ -28,7 +27,7 @@ export default () => {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <PronunciationAssessmentForm />
+      <p role="status">{t("pronunciationAssessmentUnavailable")}</p>
     </div>
   );
 };

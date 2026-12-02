@@ -54,9 +54,9 @@ export const LlmMessage = (props: { llmMessage: LlmMessageType }) => {
       sourceId: llmMessage.id,
       text: llmMessage.response,
       configuration: {
-        engine: "enjoyai",
-        model: "tts-1",
-        voice: "alloy",
+        engine: "nimi",
+        model: "nimi",
+        voice: "",
       },
     })
       .then((speech) => {

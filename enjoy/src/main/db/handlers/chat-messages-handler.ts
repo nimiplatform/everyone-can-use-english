@@ -64,7 +64,7 @@ class ChatMessagesHandler {
         const recording = await Recording.createFromBlob(
           {
             type: "audio/wav",
-            arrayBuffer: blob,
+            arrayBuffer: blob.buffer.slice(blob.byteOffset, blob.byteOffset + blob.byteLength),
           },
           {
             targetType: "ChatMessage",
@@ -113,7 +113,7 @@ class ChatMessagesHandler {
         await Recording.createFromBlob(
           {
             type: "audio/wav",
-            arrayBuffer: blob,
+            arrayBuffer: blob.buffer.slice(blob.byteOffset, blob.byteOffset + blob.byteLength),
           },
           {
             targetType: "ChatMessage",

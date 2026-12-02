@@ -10,7 +10,7 @@ import {
 import log from "@main/logger";
 import settings from "@main/settings";
 import * as i18n from "i18next";
-import { SttEngineOptionEnum, UserSettingKeyEnum } from "@/types/enums";
+import { UserSettingKeyEnum } from "@/types/enums";
 
 const logger = log.scope("db/userSetting");
 
@@ -83,20 +83,6 @@ export class UserSetting extends Model<UserSetting> {
       UserSetting.set(UserSettingKeyEnum.HOTKEYS, prevHotkeys as object);
     }
 
-    // GPT Engine
-    const gptEngine = await UserSetting.get(UserSettingKeyEnum.GPT_ENGINE);
-    const prevGptEngine = await settings.get("engine.gpt");
-    if (prevGptEngine && !gptEngine) {
-      UserSetting.set(UserSettingKeyEnum.GPT_ENGINE, prevGptEngine as object);
-    }
-
-    // OpenAI API Key
-    const openai = await UserSetting.get(UserSettingKeyEnum.OPENAI);
-    const prevOpenai = await settings.get("openai");
-    if (prevOpenai && !openai) {
-      UserSetting.set(UserSettingKeyEnum.OPENAI, prevOpenai as object);
-    }
-
     // Language
     const language = await UserSetting.get(UserSettingKeyEnum.LANGUAGE);
     const prevLanguage = await settings.get("language");
@@ -128,42 +114,6 @@ export class UserSetting extends Model<UserSetting> {
       );
     }
 
-    // STT Engine
-    const sttEngine = await UserSetting.get(UserSettingKeyEnum.STT_ENGINE);
-    const prevSttEngine = await settings.get("whisper.service");
-    if (prevSttEngine && !sttEngine) {
-      switch (prevSttEngine) {
-        case "azure":
-          UserSetting.set(
-            UserSettingKeyEnum.STT_ENGINE,
-            SttEngineOptionEnum.ENJOY_AZURE
-          );
-          break;
-        case "cloudflare":
-          UserSetting.set(
-            UserSettingKeyEnum.STT_ENGINE,
-            SttEngineOptionEnum.ENJOY_CLOUDFLARE
-          );
-          break;
-        case "openai":
-          UserSetting.set(
-            UserSettingKeyEnum.STT_ENGINE,
-            SttEngineOptionEnum.OPENAI
-          );
-          break;
-        default:
-          break;
-      }
-    }
-
-    // Whisper
-    const whisper = await UserSetting.get(UserSettingKeyEnum.WHISPER);
-    const prevWhisper = await settings.get("whisper.model");
-    if (prevWhisper && !whisper) {
-      UserSetting.set(UserSettingKeyEnum.WHISPER, prevWhisper as string);
-    }
-
-    // Profile
     const profile = await UserSetting.get(UserSettingKeyEnum.PROFILE);
     const prevProfile = (await settings.get("user")) as UserType;
     if (prevProfile && !profile) {

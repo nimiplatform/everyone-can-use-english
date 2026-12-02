@@ -1,5 +1,5 @@
 import { t } from "i18next";
-import { useForm } from "react-hook-form";
+import type { UseFormReturn, FieldValues } from "react-hook-form";
 import {
   FormField,
   FormItem,
@@ -18,72 +18,13 @@ import {
 
 export const ConversationFormGPT = (props: {
   conversation: Partial<ConversationType>;
-  form: ReturnType<typeof useForm>;
+  form: UseFormReturn<FieldValues>;
   gptProviders: any;
 }) => {
   const { form, gptProviders, conversation } = props;
 
   return (
     <>
-      <FormField
-        control={form.control}
-        name="engine"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("models.conversation.engine")}</FormLabel>
-            <Select
-              disabled={Boolean(conversation?.id)}
-              onValueChange={field.onChange}
-              value={field.value}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder={t("selectAiEngine")} />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {Object.keys(gptProviders).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {gptProviders[key].name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FormDescription>
-              {gptProviders[form.watch("engine")]?.description}
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
-        name="configuration.model"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("models.conversation.model")}</FormLabel>
-            <Select onValueChange={field.onChange} value={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder={t("selectAiModel")} />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {(gptProviders[form.watch("engine")]?.models || []).map(
-                  (option: string) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  )
-                )}
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
       <FormField
         control={form.control}
         name="configuration.roleDefinition"

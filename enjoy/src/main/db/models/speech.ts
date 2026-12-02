@@ -18,12 +18,8 @@ import mainWindow from "@main/window";
 import fs from "fs-extra";
 import path from "path";
 import settings from "@main/settings";
-import OpenAI, { type ClientOptions } from "openai";
-import { t } from "i18next";
-import { hashFile } from "@main/utils";
 import { Audio, Document, Message, UserSetting } from "@main/db/models";
 import log from "@main/logger";
-import proxyAgent from "@main/proxy-agent";
 
 const logger = log.scope("db/models/speech");
 @Table({
@@ -174,77 +170,4 @@ export class Speech extends Model<Speech> {
     });
   }
 
-  static async generate(params: {
-    sourceId: string;
-    sourceType: string;
-    text: string;
-    configuration?: any;
-  }): Promise<Speech> {
-    const { sourceId, sourceType, text, configuration } = params;
-    const {
-      engine = "openai",
-      model = "tts-1",
-      voice = "alloy",
-      baseUrl,
-    } = configuration || {};
-
-    logger.debug("Generating speech", { engine, model, voice });
-
-    const extname = ".mp3";
-    const filename = `${Date.now()}${extname}`;
-    const filePath = path.join(settings.userDataPath(), "speeches", filename);
-
-    let openaiConfig: ClientOptions = {};
-    if (engine === "enjoyai") {
-      openaiConfig = {
-        apiKey: (await UserSetting.accessToken()) as string,
-        baseURL: `${settings.apiUrl()}/api/ai`,
-      };
-    } else if (engine === "openai") {
-      const defaultConfig = settings.getSync("openai") as LlmProviderType;
-      if (!defaultConfig.key) {
-        throw new Error(t("openaiKeyRequired"));
-      }
-      openaiConfig = {
-        apiKey: defaultConfig.key,
-        baseURL: baseUrl || defaultConfig.baseUrl,
-      };
-    }
-
-    const { httpAgent, fetch } = proxyAgent();
-    const openai = new OpenAI({
-      ...openaiConfig,
-      httpAgent,
-      // @ts-ignore
-      fetch,
-    });
-
-    const file = await openai.audio.speech.create({
-      input: text,
-      model,
-      voice,
-    });
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.outputFile(filePath, buffer);
-
-    const md5 = await hashFile(filePath, { algo: "md5" });
-    fs.renameSync(
-      filePath,
-      path.join(path.dirname(filePath), `${md5}${extname}`)
-    );
-
-    return Speech.create({
-      sourceId,
-      sourceType,
-      text,
-      extname,
-      md5,
-      configuration: {
-        engine,
-        model,
-        voice,
-      },
-    });
-  }
 }

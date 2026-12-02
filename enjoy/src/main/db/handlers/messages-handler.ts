@@ -143,31 +143,6 @@ class MessagesHandler {
       });
   }
 
-  private async createSpeech(
-    event: IpcMainEvent,
-    id: string,
-    configuration?: { [key: string]: any }
-  ) {
-    const message = await Message.findOne({
-      where: { id },
-    });
-    if (!message) {
-      throw new Error(t("models.message.notFound"));
-    }
-
-    return message
-      .createSpeech(configuration)
-      .then((speech) => {
-        return speech.toJSON();
-      })
-      .catch((err) => {
-        event.sender.send("on-notification", {
-          type: "error",
-          message: err.message,
-        });
-      });
-  }
-
   register() {
     ipcMain.handle("messages-find-all", this.findAll);
     ipcMain.handle("messages-find-one", this.findOne);
@@ -175,7 +150,6 @@ class MessagesHandler {
     ipcMain.handle("messages-create-in-batch", this.createInBatch);
     ipcMain.handle("messages-update", this.update);
     ipcMain.handle("messages-destroy", this.destroy);
-    ipcMain.handle("messages-create-speech", this.createSpeech);
   }
 
   unregister() {
@@ -185,7 +159,6 @@ class MessagesHandler {
     ipcMain.removeHandler("messages-create-in-batch");
     ipcMain.removeHandler("messages-update");
     ipcMain.removeHandler("messages-destroy");
-    ipcMain.removeHandler("messages-create-speech");
   }
 }
 

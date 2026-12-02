@@ -4,14 +4,10 @@ import {
   About,
   ApiUrlSettings,
   Appearance,
-  DefaultEngineSettings,
   Hotkeys,
   UserSettings,
   BalanceSettings,
   LibrarySettings,
-  SttSettings,
-  TtsSettings,
-  OpenaiSettings,
   ProxySettings,
   ResetSettings,
   ResetAllSettings,
@@ -40,12 +36,6 @@ export const Preferences = () => {
           <NativeLanguageSettings />
           <Separator />
           <LearningLanguageSettings />
-          <Separator />
-          <SttSettings />
-          <Separator />
-          <TtsSettings />
-          <Separator />
-          <DefaultEngineSettings />
           <Separator />
         </div>
       ),
@@ -78,8 +68,6 @@ export const Preferences = () => {
           <ProxySettings />
           <Separator />
           <NetworkState />
-          <Separator />
-          <OpenaiSettings />
           <Separator />
           <RecorderSettings />
           <Separator />

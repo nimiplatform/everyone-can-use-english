@@ -1,4 +1,6 @@
 {
+  "updatesInHome": "Check for Enjoy updates in Nimi Home.",
+  "pronunciationAssessmentUnavailable": "Phoneme-level pronunciation assessment is unavailable in Nimi. You can still replay your recording and open previous results.",
   "models": {
     "user": {
       "id": "ID",

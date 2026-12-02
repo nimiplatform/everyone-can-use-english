@@ -8,12 +8,7 @@ export const chatSuggestionCommand = async (
     nativeLanguage: string;
     context: string;
   },
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<{
   suggestions: {
     text: string;
@@ -22,9 +17,9 @@ export const chatSuggestionCommand = async (
 }> => {
   const { learningLanguage, nativeLanguage, context } = params;
   const schema = z.object({
-    words: z.array(
+    suggestions: z.array(
       z.object({
-        content: z.string().min(1),
+        text: z.string().min(1),
         explaination: z.string().min(1),
       })
     ),
@@ -41,7 +36,8 @@ export const chatSuggestionCommand = async (
     context: formattedContext,
   });
 
-  return jsonCommand(prompt, { ...options, schema });
+  const { suggestions } = await jsonCommand(prompt, { ...options, schema });
+  return { suggestions: suggestions.map(({ text, explaination }) => ({ text, explaination })) };
 };
 
 const SYSTEM_PROMPT = `I speak {native_language}. You're my {learning_language} coach. I'am chatting with foreign friends.

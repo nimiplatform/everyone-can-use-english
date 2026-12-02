@@ -4,12 +4,7 @@ import { jsonCommand } from "./json.command";
 
 export const ipaCommand = async (
   text: string,
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<{ words?: { word?: string; ipa?: string }[] }> => {
   if (!text) throw new Error("Text is required");
 

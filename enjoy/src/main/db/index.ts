@@ -1,3 +1,4 @@
+import { sqliteDialect } from "./sqlite-dialect.mjs";
 import { ipcMain } from "electron";
 import settings from "@main/settings";
 import { Sequelize } from "sequelize-typescript";
@@ -99,6 +100,7 @@ db.connect = async () => {
 
     const sequelize = new Sequelize({
       dialect: "sqlite",
+      dialectModule: sqliteDialect,
       storage: dbPath,
       models: [
         Audio,

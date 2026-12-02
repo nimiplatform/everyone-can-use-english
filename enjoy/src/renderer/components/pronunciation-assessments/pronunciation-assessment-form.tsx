@@ -36,8 +36,8 @@ import {
   XIcon,
 } from "lucide-react";
 import { usePronunciationAssessments } from "@/renderer/hooks";
-import { useAudioRecorder } from "react-audio-voice-recorder";
-import { LiveAudioVisualizer } from "react-audio-visualize";
+import { useAudioRecorder } from "@renderer/hooks/use-audio-recorder";
+import { LiveAudioVisualizer } from "@renderer/components/medias/live-audio-visualizer";
 
 const pronunciationAssessmentSchema = z.object({
   file: z.instanceof(FileList).optional(),

@@ -6,12 +6,7 @@ import { LANGUAGES } from "@/constants";
 export const extractStoryCommand = async (
   text: string,
   learningLanguage: string,
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<{ words: string[]; idioms: string[] }> => {
   const schema = z.object({
     words: z.array(z.string().describe("extracted word")),
@@ -26,7 +21,8 @@ export const extractStoryCommand = async (
     text,
   });
 
-  return jsonCommand(prompt, { ...options, schema });
+  const { words, idioms } = await jsonCommand(prompt, { ...options, schema });
+  return { words, idioms };
 };
 
 const EXTRACT_STORY_PROMPT = `

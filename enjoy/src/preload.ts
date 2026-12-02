@@ -8,6 +8,9 @@ import {
   type RecognitionOptions,
 } from "echogarden/dist/api/API";
 
+import { installNimiElectronRuntimeBridge } from "@nimiplatform/kit/shell/electron/preload-cjs";
+installNimiElectronRuntimeBridge({ contextBridge, ipcRenderer });
+
 contextBridge.exposeInMainWorld("__ENJOY_APP__", {
   app: {
     getPlatformInfo: () => {
@@ -508,9 +511,6 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
     destroy: (id: string) => {
       return ipcRenderer.invoke("messages-destroy", id);
     },
-    createSpeech: (id: string, configuration?: { [key: string]: any }) => {
-      return ipcRenderer.invoke("messages-create-speech", id, configuration);
-    },
   },
   speeches: {
     findOne: (where: any) => {
@@ -553,9 +553,6 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
     getPackagesDir: () => {
       return ipcRenderer.invoke("echogarden-get-packages-dir");
     },
-    recognize: (input: string, options: RecognitionOptions) => {
-      return ipcRenderer.invoke("echogarden-recognize", input, options);
-    },
     align: (input: string, transcript: string, options: any) => {
       return ipcRenderer.invoke("echogarden-align", input, transcript, options);
     },
@@ -581,9 +578,6 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
     },
     transcode: (input: string) => {
       return ipcRenderer.invoke("echogarden-transcode", input);
-    },
-    check: (options: RecognitionOptions) => {
-      return ipcRenderer.invoke("echogarden-check", options);
     },
     checkAlign: (options: AlignmentOptions) => {
       return ipcRenderer.invoke("echogarden-check-align", options);

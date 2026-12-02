@@ -1,4 +1,6 @@
 {
+  "updatesInHome": "Consulta las actualizaciones de Enjoy en Nimi Home.",
+  "pronunciationAssessmentUnavailable": "La evaluación fonética no está disponible en Nimi. Puedes escuchar tu grabación y consultar resultados anteriores.",
   "models": {
     "user": {
       "id": "ID",

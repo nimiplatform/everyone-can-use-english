@@ -289,7 +289,6 @@ type EnjoyAppType = {
     findOne: (where: any) => Promise<MessageType>;
     createInBatch: (messages: Partial<MessageType>[]) => Promise<void>;
     destroy: (id: string) => Promise<void>;
-    createSpeech: (id: string, configuration?: any) => Promise<SpeechType>;
   };
   speeches: {
     findOne: (where: any) => Promise<SpeechType>;
@@ -372,7 +371,7 @@ type EnjoyAppType = {
     set: (key: string, value: any, ttl?: number) => Promise<void>;
     delete: (key: string) => Promise<void>;
     clear: () => Promise<void>;
-    writeFile: (filename: string, data: Buffer<ArrayBuffer>) => Promise<string>;
+    writeFile: (filename: string, data: ArrayBuffer) => Promise<string>;
   };
   transcriptions: {
     findOrCreate: (params: any) => Promise<TranscriptionType>;

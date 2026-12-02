@@ -317,9 +317,9 @@ export class Document extends Model<Document> {
         autoNextSpeech: true,
         layout: "horizontal",
         tts: {
-          engine: "enjoyai",
-          model: "openai/tts-1",
-          voice: "alloy",
+          engine: "nimi",
+          model: "nimi",
+          voice: "",
         },
       },
       source,

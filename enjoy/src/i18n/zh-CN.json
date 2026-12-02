@@ -1,4 +1,6 @@
 {
+  "updatesInHome": "请在 Nimi Home 中查看 Enjoy 更新。",
+  "pronunciationAssessmentUnavailable": "Nimi 暂不支持音素级发音评测。你仍可重听录音并查看历史评测。",
   "models": {
     "user": {
       "id": "ID",

@@ -50,7 +50,7 @@ import {
   RecordingDetail,
   WavesurferPlayer,
 } from "@renderer/components";
-import { LiveAudioVisualizer } from "react-audio-visualize";
+import { LiveAudioVisualizer } from "@renderer/components/medias/live-audio-visualizer";
 
 export const MediaTranscriptionReadButton = (props: {
   children: React.ReactNode;

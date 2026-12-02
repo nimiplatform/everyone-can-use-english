@@ -1,80 +1,13 @@
-import {
-  AppSettingsProviderContext,
-  AISettingsProviderContext,
-} from "@renderer/context";
 import { useContext } from "react";
-import { ChatMessageHistory, BufferMemory } from "langchain/memory";
-import { ConversationChain } from "langchain/chains";
-import { ChatOpenAI } from "@langchain/openai";
-import { ChatOllama } from "@langchain/ollama";
-import {
-  ChatPromptTemplate,
-  MessagesPlaceholder,
-} from "@langchain/core/prompts";
-import { type LLMResult } from "@langchain/core/outputs";
 import { v4 } from "uuid";
+import { AppSettingsProviderContext } from "@renderer/context";
+import { generateText } from "@/nimi/ai";
 import { useSpeech } from "./use-speech";
-
 export const useConversation = () => {
-  const { EnjoyApp, user, apiUrl } = useContext(AppSettingsProviderContext);
-  const { openai } = useContext(AISettingsProviderContext);
+  const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const { tts } = useSpeech();
 
-  const pickLlm = (conversation: ConversationType) => {
-    const {
-      baseUrl,
-      model,
-      temperature,
-      maxTokens,
-      frequencyPenalty,
-      presencePenalty,
-      numberOfChoices,
-    } = conversation.configuration;
-
-    if (conversation.engine === "enjoyai") {
-      return new ChatOpenAI({
-        openAIApiKey: user.accessToken,
-        configuration: {
-          baseURL: `${apiUrl}/api/ai`,
-        },
-        maxRetries: 0,
-        modelName: model,
-        temperature,
-        maxTokens,
-        frequencyPenalty,
-        presencePenalty,
-        n: numberOfChoices,
-      });
-    } else if (conversation.engine === "openai") {
-      if (!openai) throw new Error("OpenAI API key is required");
-
-      return new ChatOpenAI({
-        openAIApiKey: openai.key,
-        configuration: {
-          baseURL: baseUrl || openai.baseUrl,
-        },
-        maxRetries: 0,
-        modelName: model,
-        temperature,
-        maxTokens,
-        frequencyPenalty,
-        presencePenalty,
-        n: numberOfChoices,
-      });
-    } else if (conversation.engine === "ollama") {
-      return new ChatOllama({
-        baseUrl,
-        model,
-        temperature,
-        frequencyPenalty,
-        presencePenalty,
-        maxRetries: 2,
-      });
-    }
-  };
-
   const fetchChatHistory = async (conversation: ConversationType) => {
-    const chatMessageHistory = new ChatMessageHistory();
     let limit = conversation.configuration.historyBufferSize;
     if (!limit || limit < 0) {
       limit = 0;
@@ -85,21 +18,7 @@ export const useConversation = () => {
       limit,
     });
 
-    _messages
-      .sort(
-        (a, b) =>
-          new Date(a.createdAt).getUTCMilliseconds() -
-          new Date(b.createdAt).getUTCMilliseconds()
-      )
-      .forEach((message) => {
-        if (message.role === "user") {
-          chatMessageHistory.addUserMessage(message.content);
-        } else if (message.role === "assistant") {
-          chatMessageHistory.addAIMessage(message.content);
-        }
-      });
-
-    return chatMessageHistory;
+    return _messages.reverse().map(message => ({ role: message.role, text: message.content }));
   };
 
   const chat = async (
@@ -132,41 +51,16 @@ export const useConversation = () => {
   ): Promise<Partial<MessageType>[]> => {
     const { conversation } = params;
     const chatHistory = await fetchChatHistory(conversation);
-    const memory = new BufferMemory({
-      chatHistory,
-      memoryKey: "history",
-      returnMessages: true,
-    });
-    const prompt = ChatPromptTemplate.fromMessages([
-      ["system" as MessageRoleEnum, conversation.configuration.roleDefinition],
-      new MessagesPlaceholder("history"),
-      ["human", "{input}"],
-    ]);
-
-    const llm = pickLlm(conversation);
-    const chain = new ConversationChain({
-      llm: llm as any,
-      memory,
-      prompt: prompt as any,
-      verbose: true,
-    });
-    let response: LLMResult["generations"][0] = [];
-    await chain.call({ input: message.content }, [
-      {
-        handleLLMEnd: async (output) => {
-          response = output.generations[0];
-        },
-      },
-    ]);
-
-    const replies = response.map((r) => {
-      return {
-        id: v4(),
-        content: r.text,
-        role: "assistant" as MessageRoleEnum,
-        conversationId: conversation.id,
-      };
-    });
+    const config = conversation.configuration;
+    const texts = [];
+    for (let i = 0; i < (config.numberOfChoices || 1); i++) {
+      texts.push(await generateText([
+      { role: "system", text: config.roleDefinition }, ...chatHistory,
+      { role: "user", text: message.content },
+      ], { parameters: { temperature: config.temperature, maxTokens: config.maxTokens > 0 ? config.maxTokens : undefined,
+        presencePenalty: config.presencePenalty, frequencyPenalty: config.frequencyPenalty } }));
+    }
+    const replies = texts.map(content => ({ id: v4(), content, role: "assistant" as MessageRoleEnum, conversationId: conversation.id }));
 
     message.role = "user" as MessageRoleEnum;
     message.conversationId = conversation.id;

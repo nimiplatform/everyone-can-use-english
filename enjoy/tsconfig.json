@@ -9,19 +9,35 @@
     "sourceMap": true,
     "baseUrl": ".",
     "outDir": "dist",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"],
-      "@renderer/*": ["./src/renderer/*"],
-      "@main/*": ["./src/main/*"],
-      "@commands": ["./src/commands"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@renderer/*": [
+        "./src/renderer/*"
+      ],
+      "@main/*": [
+        "./src/main/*"
+      ],
+      "@commands": [
+        "./src/commands"
+      ]
     },
-    "types": ["vite/client"],
+    "types": [
+      "vite/client"
+    ],
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "customConditions": [
+      "node"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "forge.env.d.ts"
+  ]
 }

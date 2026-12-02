@@ -18,7 +18,7 @@ import {
 } from "echogarden/dist/utilities/Timeline.d.js";
 import { toast } from "@renderer/components/ui";
 import { Tooltip } from "react-tooltip";
-import { useAudioRecorder } from "react-audio-voice-recorder";
+import { useAudioRecorder } from "@renderer/hooks/use-audio-recorder";
 import { t } from "i18next";
 import { SttEngineOptionEnum } from "@/types/enums";
 import { useNavigate } from "react-router-dom";

@@ -17,7 +17,6 @@ import { DocumentFormats } from "@/constants";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { useNavigate } from "react-router-dom";
 import { Readability } from "@mozilla/readability";
-import { Buffer } from "buffer";
 
 export const DocumentAddButton = () => {
   const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
@@ -54,10 +53,10 @@ export const DocumentAddButton = () => {
           autoNextSpeech: true,
           layout: "horizontal",
           tts: {
-            engine: "enjoyai",
-            model: "openai/tts-1",
+            engine: "nimi",
+            model: "nimi",
             language: learningLanguage,
-            voice: "alloy",
+            voice: "",
           },
         },
         source,
@@ -88,7 +87,7 @@ export const DocumentAddButton = () => {
 
       const file = await EnjoyApp.cacheObjects.writeFile(
         `${doc.title}.html`,
-        Buffer.from(article.content)
+        new TextEncoder().encode(article.content).buffer
       );
       createFromLocalFile(file, url);
     } else if (state === "did-fail-load") {

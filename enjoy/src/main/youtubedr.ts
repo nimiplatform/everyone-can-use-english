@@ -1,6 +1,6 @@
 import { app } from "electron";
 import path from "path";
-import { exec, spawn } from "child_process";
+import { execFile, spawn } from "child_process";
 import fs from "fs-extra";
 import os from "os";
 import log from "@main/logger";
@@ -132,6 +132,8 @@ class Youtubedr {
         }
       );
 
+      proc.stdout.setEncoding("utf8");
+      proc.stderr.setEncoding("utf8");
       proc.stdout.on("data", (data) => {
         const output = data.toString();
         const match = output.match(/iB (\d+) % \[/);
@@ -176,14 +178,12 @@ class Youtubedr {
   }
 
   async info(url: string): Promise<YoutubeInfoType> {
-    const command = [this.binFile, "info", `"${url}"`, "--format json"].join(
-      " "
-    );
     return new Promise((resolve, reject) => {
-      exec(
-        command,
+      execFile(
+        this.binFile, ["info", url, "--format", "json"],
         {
           timeout: ONE_MINUTE,
+          encoding: "utf8",
           env: this.proxyEnv(),
         },
         (error, stdout, stderr) => {
@@ -258,10 +258,12 @@ class Youtubedr {
    * @returns env object
    */
   proxyEnv = () => {
-    // keep current environment variables
-    let env = { ...process.env };
+    const env: NodeJS.ProcessEnv = { LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8" };
+    for (const name of ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "SSL_CERT_FILE", "SSL_CERT_DIR"]) {
+      if (process.env[name]) env[name] = process.env[name];
+    }
     const proxyConfig = settings.getSync("proxy") as ProxyConfigType;
-    if (proxyConfig.enabled && proxyConfig.url) {
+    if (proxyConfig?.enabled && proxyConfig.url) {
       env["HTTP_PROXY"] = proxyConfig.url;
       env["HTTPS_PROXY"] = proxyConfig.url;
     }

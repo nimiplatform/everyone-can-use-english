@@ -1,3 +1,4 @@
+import { sqliteDialect } from "./db/sqlite-dialect.mjs";
 import { ipcMain } from "electron";
 import path from "path";
 import log from "@main/logger";
@@ -23,10 +24,10 @@ class Camdict {
     try {
       this.sequelize = new Sequelize({
         dialect: "sqlite",
+        dialectModule: sqliteDialect, dialectOptions: { mode: sqliteDialect.OPEN_READONLY },
         storage: this.dbPath,
       });
-      this.sequelize.sync();
-      this.sequelize.authenticate();
+      await this.sequelize.authenticate();
       this.db = this.sequelize.define(
         "Camdict",
         {

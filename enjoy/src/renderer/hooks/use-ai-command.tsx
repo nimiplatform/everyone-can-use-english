@@ -1,6 +1,5 @@
 import {
   AppSettingsProviderContext,
-  AISettingsProviderContext,
 } from "@renderer/context";
 import { useContext } from "react";
 import {
@@ -19,7 +18,7 @@ export const useAiCommand = () => {
   const { EnjoyApp, webApi, nativeLanguage, learningLanguage } = useContext(
     AppSettingsProviderContext
   );
-  const { currentGptEngine } = useContext(AISettingsProviderContext);
+
 
   const lookupWord = async (params: {
     word: string;
@@ -46,8 +45,6 @@ export const useAiCommand = () => {
       return lookup;
     }
 
-    const modelName =
-      currentGptEngine.models.lookup || currentGptEngine.models.default;
 
     const res = await lookupCommand(
       {
@@ -56,11 +53,6 @@ export const useAiCommand = () => {
         meaningOptions: lookup.meaningOptions,
         nativeLanguage,
         learningLanguage,
-      },
-      {
-        key: currentGptEngine.key,
-        modelName,
-        baseUrl: currentGptEngine.baseUrl,
       }
     );
 
@@ -82,12 +74,7 @@ export const useAiCommand = () => {
   };
 
   const extractStory = async (story: StoryType) => {
-    const res = await extractStoryCommand(story.content, learningLanguage, {
-      key: currentGptEngine.key,
-      modelName:
-        currentGptEngine.models.extractStory || currentGptEngine.models.default,
-      baseUrl: currentGptEngine.baseUrl,
-    });
+    const res = await extractStoryCommand(story.content, learningLanguage);
     const { words = [], idioms = [] } = res;
 
     return webApi.extractVocabularyFromStory(story.id, {
@@ -102,15 +89,13 @@ export const useAiCommand = () => {
   ): Promise<string> => {
     let translatedContent = "";
     const md5 = md5Hash(text.trim());
-    const engine = currentGptEngine.key;
-    const modelName =
-      currentGptEngine.models.translate || currentGptEngine.models.default;
+
 
     try {
       const res = await webApi.translations({
         md5,
         translatedLanguage: nativeLanguage,
-        engine: modelName,
+        engine: "nimi",
       });
 
       if (res.translations.length > 0) {
@@ -121,11 +106,7 @@ export const useAiCommand = () => {
     }
 
     if (!translatedContent) {
-      translatedContent = await translateCommand(text, nativeLanguage, {
-        key: engine,
-        modelName,
-        baseUrl: currentGptEngine.baseUrl,
-      });
+      translatedContent = await translateCommand(text, nativeLanguage);
 
       webApi.createTranslation({
         md5,
@@ -133,7 +114,7 @@ export const useAiCommand = () => {
         translatedContent,
         language: learningLanguage,
         translatedLanguage: nativeLanguage,
-        engine: modelName,
+        engine: "nimi",
       });
     }
 
@@ -150,12 +131,6 @@ export const useAiCommand = () => {
       {
         learningLanguage,
         nativeLanguage,
-      },
-      {
-        key: currentGptEngine.key,
-        modelName:
-          currentGptEngine.models.analyze || currentGptEngine.models.default,
-        baseUrl: currentGptEngine.baseUrl,
       }
     );
 
@@ -166,19 +141,11 @@ export const useAiCommand = () => {
   };
 
   const punctuateText = async (text: string) => {
-    return punctuateCommand(text, {
-      key: currentGptEngine.key,
-      modelName: currentGptEngine.models.default,
-      baseUrl: currentGptEngine.baseUrl,
-    });
+    return punctuateCommand(text);
   };
 
   const summarizeTopic = async (text: string) => {
-    return summarizeTopicCommand(text, learningLanguage, {
-      key: currentGptEngine.key,
-      modelName: currentGptEngine.models.default,
-      baseUrl: currentGptEngine.baseUrl,
-    });
+    return summarizeTopicCommand(text, learningLanguage);
   };
 
   const refine = async (
@@ -196,11 +163,6 @@ export const useAiCommand = () => {
         learningLanguage: options.learningLanguage || learningLanguage,
         nativeLanguage: options.nativeLanguage || nativeLanguage,
         context,
-      },
-      {
-        key: currentGptEngine.key,
-        modelName: currentGptEngine.models.default,
-        baseUrl: currentGptEngine.baseUrl,
       }
     );
   };
@@ -218,15 +180,10 @@ export const useAiCommand = () => {
         context,
         learningLanguage: options?.learningLanguage || learningLanguage,
         nativeLanguage: options?.nativeLanguage || nativeLanguage,
-      },
-      {
-        key: currentGptEngine.key,
-        modelName: currentGptEngine.models.default,
-        baseUrl: currentGptEngine.baseUrl,
       }
     );
 
-    if (options.cacheKey) {
+    if (options?.cacheKey) {
       EnjoyApp.cacheObjects.set(options.cacheKey, result);
     }
 

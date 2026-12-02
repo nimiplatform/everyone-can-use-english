@@ -1,0 +1,8 @@
+app_id: io.github.nimiplatform.everyone-can-use-english
+display_name: Enjoy
+version: 0.7.10
+npm_package_name: everyone-can-use-english
+cargo_package_name: everyone-can-use-english-shell
+native_bundle_identifier: ai.nimi.apps.io.github.nimiplatform.everyone-can-use-english
+package_author: an-lee and Enjoy contributors
+identity_role: scaffold-generated-authoring-input

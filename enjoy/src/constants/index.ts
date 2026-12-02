@@ -29,7 +29,7 @@ export const STORAGE_WORKER_ENDPOINTS = [
   "https://enjoy-storage.baizhiheizi.com",
 ];
 
-export const AI_WORKER_ENDPOINT = "https://ai-worker.enjoy.bot";
+
 
 export const WEB_API_URL = "https://enjoy.bot";
 export const WS_URL = "wss://enjoy.bot";
@@ -66,20 +66,14 @@ export const DocumentFormats = ["epub", "md", "markdown", "html", "txt"];
 
 export const PROCESS_TIMEOUT = 1000 * 60 * 15;
 
-export const NOT_SUPPORT_JSON_FORMAT_MODELS = [
-  "gpt-4-vision-preview",
-  "gpt-4",
-  "gpt-4-32k",
-];
-
 export const CHAT_GROUP_PROMPT_TEMPLATE = `You are {name} in this chat. You should reply to everyone in this chat and always stay in character.
 
 [Recent Chat History]
 {history}`;
 
 export const DEFAULT_GPT_CONFIG = {
-  model: "gpt-4o",
-  engine: "enjoyai",
+  model: "nimi",
+  engine: "nimi",
   temperature: 0.8,
   historyBufferSize: 10,
   maxCompletionTokens: -1,
@@ -93,14 +87,14 @@ export const AGENT_FIXTURE_AVA = {
   description: "I'm Ava, your English speaking teacher.",
   language: "en-US",
   config: {
-    engine: "enjoyai",
-    model: "gpt-4o",
+    engine: "nimi",
+    model: "nimi",
     prompt:
       "You are an experienced English teacher who excels at improving students' speaking skills. You always use simple yet authentic words and sentences to help students understand.",
     temperature: 1,
-    ttsEngine: "enjoyai",
-    ttsModel: "azure/speech",
-    ttsVoice: "en-US-AvaNeural",
+    ttsEngine: "nimi",
+    ttsModel: "nimi",
+    ttsVoice: "",
   },
 };
 
@@ -109,14 +103,14 @@ export const AGENT_FIXTURE_ANDREW = {
   description: "I'm Andrew, your American friend.",
   language: "en-US",
   config: {
-    engine: "enjoyai",
-    model: "gpt-4o",
+    engine: "nimi",
+    model: "nimi",
     prompt:
       "You're a native American who speaks authentic American English, familiar with the culture and customs of the U.S. You're warm and welcoming, eager to make friends from abroad and share all aspects of American life.",
     temperature: 0.9,
-    ttsEngine: "enjoyai",
-    ttsModel: "azure/speech",
-    ttsVoice: "en-US-AndrewNeural",
+    ttsEngine: "nimi",
+    ttsModel: "nimi",
+    ttsVoice: "",
   },
 };
 

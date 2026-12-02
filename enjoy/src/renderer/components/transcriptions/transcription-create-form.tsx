@@ -60,7 +60,7 @@ export const TranscriptionCreateForm = (props: {
     originalText,
   } = props;
   const { learningLanguage } = useContext(AppSettingsProviderContext);
-  const { sttEngine, echogardenSttConfig } = useContext(
+  const { sttEngine } = useContext(
     AISettingsProviderContext
   );
 
@@ -168,47 +168,11 @@ export const TranscriptionCreateForm = (props: {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={SttEngineOptionEnum.LOCAL}>
-                    {t("local")}
-                  </SelectItem>
-                  <SelectItem value={SttEngineOptionEnum.ENJOY_AZURE}>
-                    {t("enjoyAzure")}
-                  </SelectItem>
-                  <SelectItem value={SttEngineOptionEnum.ENJOY_CLOUDFLARE}>
-                    {t("enjoyCloudflare")}
-                  </SelectItem>
-                  <SelectItem value={SttEngineOptionEnum.OPENAI}>
-                    OpenAI
-                  </SelectItem>
+                  <SelectItem value={SttEngineOptionEnum.NIMI}>Nimi</SelectItem>
                   <SelectItem value="upload">{t("upload")}</SelectItem>
                 </SelectContent>
               </Select>
               <FormDescription>
-                {form.watch("service") === SttEngineOptionEnum.LOCAL &&
-                  echogardenSttConfig && (
-                    <>
-                      <div>{t("localSpeechToTextDescription")}</div>
-                      <div>
-                        * {t("model")}: {echogardenSttConfig.engine} /{" "}
-                        {
-                          echogardenSttConfig[
-                            echogardenSttConfig.engine?.replace(
-                              ".cpp",
-                              "Cpp"
-                            ) as "whisper" | "whisperCpp"
-                          ]?.model
-                        }
-                      </div>
-                    </>
-                  )}
-
-                {form.watch("service") === SttEngineOptionEnum.ENJOY_AZURE &&
-                  t("enjoyAzureSpeechToTextDescription")}
-                {form.watch("service") ===
-                  SttEngineOptionEnum.ENJOY_CLOUDFLARE &&
-                  t("enjoyCloudflareSpeechToTextDescription")}
-                {form.watch("service") === SttEngineOptionEnum.OPENAI &&
-                  t("openaiSpeechToTextDescription")}
                 {form.watch("service") === "upload" &&
                   t("uploadSpeechToTextDescription")}
               </FormDescription>

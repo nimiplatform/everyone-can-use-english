@@ -48,8 +48,8 @@ export default () => {
         tts: {
           engine: currentGptEngine?.name,
           model:
-            currentGptEngine?.name === "enjoyai" ? "openai/tts-1" : "tts-1",
-          voice: "alloy",
+            "nimi",
+          voice: "",
         },
       },
     },
@@ -142,7 +142,7 @@ export default () => {
         model: currentGptEngine.models.default,
         tts: {
           engine: currentGptEngine.name,
-          model: currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
+          model: "nimi",
         },
       },
     };
@@ -154,8 +154,8 @@ export default () => {
         type: "tts",
         tts: {
           engine: currentGptEngine.name,
-          model: currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
-          voice: "alloy",
+          model: "nimi",
+          voice: "",
         },
       },
     };
@@ -195,7 +195,7 @@ export default () => {
             ...preset.configuration.tts,
             engine: currentGptEngine.name,
             model:
-              currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
+              "nimi",
           },
         },
       })

@@ -1,7 +1,7 @@
 type ConversationType = {
   id: string;
   type: "gpt" | "tts";
-  engine: "enjoyai" | "openai" | "ollama";
+  engine: "nimi" | "enjoyai" | "openai" | "ollama";
   name: string;
   configuration: { [key: string]: any };
   model: string;

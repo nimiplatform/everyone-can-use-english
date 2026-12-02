@@ -9,12 +9,7 @@ export const refineCommand = async (
     nativeLanguage: string;
     context: string;
   },
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<string> => {
   if (!text) throw new Error("Text is required");
 

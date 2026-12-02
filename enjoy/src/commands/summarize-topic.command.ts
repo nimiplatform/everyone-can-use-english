@@ -5,12 +5,7 @@ import { LANGUAGES } from "@/constants";
 export const summarizeTopicCommand = async (
   text: string,
   learningLanguage: string,
-  options: {
-    key: string;
-    modelName?: string;
-    temperature?: number;
-    baseUrl?: string;
-  }
+  options: { temperature?: number } = {}
 ): Promise<string> => {
   if (!text) throw new Error("Text is required");
 
